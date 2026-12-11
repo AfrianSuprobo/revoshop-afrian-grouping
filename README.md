@@ -69,12 +69,8 @@ The entity relationship diagram can be found in `docs/erd.png`:
 
   ![revoshop_db on pgAdmin 4](docs/ss_revoshop_db_pgadmin4.png)
 
-<<<<<<< HEAD
 #
 
-=======
- 
->>>>>>> 7df7a5478934e38505ad07510fb806130a81f99b
 # Checkpoint - 2 : Backend API & Database Integration
 
 RevoShop is an e-commerce backend project built with **Flask**, **SQLAlchemy**, **Flask-Migrate (Alembic)**, and **PostgreSQL**. This repository builds upon the relational database schema from Checkpoint 1 and implements a modular REST API with managed database migrations, as well as **One-to-Many** and **Many-to-Many** relationships.
@@ -94,7 +90,6 @@ RevoShop is an e-commerce backend project built with **Flask**, **SQLAlchemy**, 
 revoshop-afrian/
 ├── docs/                        # Documentation, ERD & verification screenshots
 ├── migrations/                  # Database schema migration history (Flask-Migrate)
-<<<<<<< HEAD
 ├── models/
 │   ├── __init__.py              # Exports all models & association table
 │   ├── associations.py          # Many-to-Many association table (order_items)
@@ -106,25 +101,15 @@ revoshop-afrian/
 │   ├── __init__.py
 │   ├── product_routes.py        # Product endpoints (GET /products, GET /products/<id>)
 │   └── user_routes.py           # User endpoints (POST /users/register, GET /users/<id>)
-=======
->>>>>>> 7df7a5478934e38505ad07510fb806130a81f99b
 ├── .env                         # Local database credentials (ignored by Git)
 ├── .env.example                 # Safe environment variable template
 ├── .gitignore
 ├── app.py                       # Flask application entry point
 ├── config.py                    # SQLALCHEMY_DATABASE_URI & app configuration
 ├── extensions.py                # Shared db & migrate instances
-<<<<<<< HEAD
 ├── queries.sql                  # SQL queries (Checkpoint 1)
 ├── README.md                    # Project documentation
 ├── requirements.txt             # Python dependencies
-=======
-├── models.py                    # SQLAlchemy models (User, Category, Order, Product) & order_items table
-├── queries.sql                  # SQL queries (Checkpoint 1)
-├── README.md                    # Project documentation
-├── requirements.txt             # Python dependencies
-├── routes.py                    # Product & User blueprints (/products, /products/<id>, /users/register, /users/<id>)
->>>>>>> 7df7a5478934e38505ad07510fb806130a81f99b
 ├── schema.sql                   # Manual DDL schema (Checkpoint 1)
 ├── seed.sql                     # Manual initial seed data (Checkpoint 1)
 └── seed_m2m.py                  # Script to seed sample Many-to-Many order_items data
@@ -377,11 +362,6 @@ JOIN products p ON oi.product_id = p.id;
 ### 4. Many-to-Many Relationship Verification (`order_items`)
 
 ![pgAdmin Many-to-Many Query](docs/pgadmin-m2m-order-items.png)
-<<<<<<< HEAD
-### Author
-=======
-
-
 ## Author
->>>>>>> 7df7a5478934e38505ad07510fb806130a81f99b
 **Afrian Suprobo**
+#
