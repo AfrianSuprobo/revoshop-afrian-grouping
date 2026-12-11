@@ -1,0 +1,28 @@
+# PostgreSQL
+# (Ignore PostgreSQL database files and directories)
+*.psql_history
+*.backup
+*.dump
+*.sql.bak
+
+# Environment Variables.
+# (Files often used for configuration settings such as database credentials, API keys, and other sensitive information)
+.env 
+
+# VS Code
+#(folder for VS Code settings and extensions)
+.vscode/ 
+
+# Python Virtual Environment
+.venv/
+venv/
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# OS Files
+# (Files created by the operating system - Windows, macOS - that are not relevant to the project)
+.DS_Store 
+Thumbs.db 
+
