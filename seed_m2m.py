@@ -1,13 +1,13 @@
 from app import app
 from extensions import db
-from models import order_items, User, Category, Product, Order
+from models import User, Category, Product, Order
 
 with app.app_context():
-    # Ensure at least one user, category, product, and order exist before seeding the many-to-many relationship
+    # Ensure at least one user exists
     user = User.query.first()
     if not user:
         raise RuntimeError("No user found. Register a user via POST /users/register first.")
-    
+
     # Create categories
     electronics = Category.query.filter_by(category_name="Electronics").first()
     if not electronics:
@@ -20,7 +20,7 @@ with app.app_context():
         db.session.add(books)
 
     db.session.flush()
-    
+
     # Create products
     iphone = Product.query.filter_by(product_name="iPhone 18 Pro Max Burgundy 2TB").first()
     if not iphone:
@@ -38,12 +38,12 @@ with app.app_context():
         comedy_book = Product(
             category_id=books.id,
             product_name="Stand Up Comedy Indonesia",
-            description="Theoritical stand-up comedy book",
+            description="Theoretical stand-up comedy book",
             price=24.99,
             stock_quantity=100,
         )
         db.session.add(comedy_book)
-    
+
     db.session.flush()
 
     # Create 1 order and link MULTIPLE products via the many-to-many relationship
@@ -59,4 +59,3 @@ with app.app_context():
     db.session.commit()
 
     print(f"Created Order #{order.id} with products: {[p.product_name for p in order.products]}")
-    
