@@ -47,15 +47,24 @@ with app.app_context():
     db.session.flush()
 
     # Create 1 order and link MULTIPLE products via the many-to-many relationship
-    order = Order(
-        user_id=user.id,
-        status="pending",
-        total_amount=1524.98,
+    # Guard against duplicate seed: check if this demo order already exists
+    existing_order = (
+        Order.query
+        .filter_by(user_id=user.id, status="pending", total_amount=1524.98)
+        .first()
     )
-    order.products.append(iphone)
-    order.products.append(comedy_book)
+    if existing_order:
+        print(f"Seed data already exists — Order #{existing_order.id} with products: {[p.product_name for p in existing_order.products]}")
+    else:
+        order = Order(
+            user_id=user.id,
+            status="pending",
+            total_amount=1524.98,
+        )
+        order.products.append(iphone)
+        order.products.append(comedy_book)
 
-    db.session.add(order)
-    db.session.commit()
+        db.session.add(order)
+        db.session.commit()
 
-    print(f"Created Order #{order.id} with products: {[p.product_name for p in order.products]}")
+        print(f"Created Order #{order.id} with products: {[p.product_name for p in order.products]}")
