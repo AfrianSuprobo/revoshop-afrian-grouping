@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify
 
-product_bp = Blueprint("products", __name__)
+product_bp = Blueprint("products", __name__, url_prefix="/products")
 
 # Warm-up hardcoded product data (list of dicts with consistent keys)
 HARDCODED_PRODUCTS = [
@@ -11,13 +11,13 @@ HARDCODED_PRODUCTS = [
 ]
 
 
-@product_bp.route("/products", methods=["GET"])
+@product_bp.route(" ", methods=["GET"])
 def get_products():
     """Return all hardcoded products as JSON."""
     return jsonify(HARDCODED_PRODUCTS), 200
 
 
-@product_bp.route("/products/<int:product_id>", methods=["GET"])
+@product_bp.route("/<int:product_id>", methods=["GET"])
 def get_product_by_id(product_id):
     """Filter hardcoded products by ID and return matching product or 404."""
     product = next((p for p in HARDCODED_PRODUCTS if p["id"] == product_id), None)
