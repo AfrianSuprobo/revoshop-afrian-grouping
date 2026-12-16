@@ -18,9 +18,9 @@ class Order(db.Model):
     status = db.Column(db.String(30), nullable=False, server_default="pending")
     total_amount = db.Column(db.Numeric(10, 2), nullable=False)
 
-    user = db.relationship("User", back_populates="orders")
+    user = db.relationship("User", backref=db.backref("orders", lazy=True))
     products = db.relationship(
         "Product",
         secondary=order_items,
-        back_populates="orders",
+        backref=db.backref("orders", lazy=True),
     )

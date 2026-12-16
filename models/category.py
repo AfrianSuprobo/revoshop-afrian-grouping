@@ -13,4 +13,4 @@ class Category(db.Model):
     )
 
     # One-to-many: a category has many products
-    products = db.relationship("Product", back_populates="category", lazy=True)
+    products = db.relationship("Product", backref="category", lazy=True)

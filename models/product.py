@@ -20,9 +20,20 @@ class Product(db.Model):
         nullable=False,
     )
 
-    category = db.relationship("Category", back_populates="products")
+    category = db.relationship("Category", backref=db.backref("products", lazy=True))
     orders = db.relationship(
         "Order",
         secondary=order_items,
-        back_populates="products",
+        backref=db.backref("products", lazy=True),
     )
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "category_id": self.category_id,
+            "product_name": self.product_name,
+            "description": self.description,
+            "price": float(self.price) if self.price is not None else None,
+            "stock_quantity": self.stock_quantity,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
