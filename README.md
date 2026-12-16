@@ -378,6 +378,334 @@ JOIN products p ON oi.product_id = p.id;
 
 ![pgAdmin Many-to-Many Query](docs/pgadmin-m2m-order-items.png)
 
+#
+
+# Checkpoint - 3 : Complete REST API & Quality Assurance
+
+## Overview
+**RevoShop** is a modular e-commerce backend REST API built with **Flask**, **SQLAlchemy**, **Flask-Migrate**, and **PostgreSQL**. Building on the relational database design (Checkpoint 1) and Flask/SQLAlchemy integration (Checkpoint 2), Checkpoint 3 completes full CRUD operations across Users, Products, Categories, and Orders, adds comprehensive input validation, automated unit/integration testing with `pytest`, load testing with `Locust`, and environment-based configuration via `.env`.
+
+## Features Implemented
+* **User Registration & Login:** Register users (`POST /users` / `POST /users/register`), fetch user profiles (`GET /users/<id>`), and authenticate credentials (`POST /auth/login`) using hashed passwords (`werkzeug.security`).
+* **Full CRUD for Products, Categories, and Orders:** Create, read, update, and delete endpoints across `/products`, `/categories`, and `/orders`, returning JSON responses via `jsonify()` and model `to_dict()` methods.
+* **Many-to-Many Relationship (`orders` ↔ `products`):** Orders link to one or more products through the `order_items` association table, automatically computing `total_amount` from product prices and returning `order_items` details on order retrieval.
+* **Data & Input Validation:** Strict type, non-empty string, numeric range (`price >= 0`, `stock_quantity >= 0`), allowed order status, and foreign-key existence checks before database writes.
+* **Error Handling (`try/except`):** Database operations are wrapped in `try/except` (`IntegrityError` and `SQLAlchemyError`) with `db.session.rollback()` and meaningful JSON error responses (`400`, `401`, `404`, `409`, `500`).
+* **Deletion Guard (`409 Conflict`):** Blocks deleting a product if active orders are still linked to it, and blocks deleting a category if products still belong to it.
+* **Automated QA & Load Testing:** `pytest` suite covering happy paths and error cases for all Category CRUD endpoints, plus a `Locust` sequential user journey scaled from 50 to 200 concurrent users.
+
+## Technologies Used
+* **Backend Framework:** Flask
+* **ORM & Migrations:** SQLAlchemy (`Flask-SQLAlchemy`), `Flask-Migrate` (Alembic)
+* **Database & Admin:** PostgreSQL (`revoshop_db`), pgAdmin 4
+* **Configuration & Secrets:** `python-dotenv` (`os.getenv()`)
+* **Testing & Load Testing:** `pytest`, `Locust`
+
+## Updated Project Structure
+
+```text
+revoshop-afrian-grouping/
+├── docs/                        # ERD and verification screenshots (Postman, pgAdmin, Locust)
+├── migrations/                  # Flask-Migrate / Alembic database migrations
+├── models/
+│   ├── __init__.py
+│   ├── associations.py          # order_items Many-to-Many association table
+│   ├── category.py              # Category model + to_dict()
+│   ├── order.py                 # Order model + to_dict()
+│   ├── product.py               # Product model + to_dict()
+│   └── user.py                  # User model + to_dict()
+├── routes/
+│   ├── __init__.py
+│   ├── auth_routes.py           # POST /auth/login
+│   ├── category_routes.py       # Category CRUD (/categories)
+│   ├── order_routes.py          # Order CRUD (/orders)
+│   ├── product_routes.py        # Product CRUD (/products)
+│   └── user_routes.py           # User register & retrieve (/users)
+├── tests/
+│   ├── conftest.py              # pytest app, client, and database fixtures
+│   └── test_categories.py       # Happy path & error tests for Category CRUD
+├── .env                         # Local secrets & DB URL (ignored by Git)
+├── .env.example                 # Safe placeholder template for environment variables
+├── .gitignore
+├── app.py                       # Flask application factory & blueprint registration
+├── config.py                    # Loads configuration from .env via python-dotenv
+├── extensions.py                # Shared db & migrate instances
+├── locustfile.py                # Locust sequential load test script
+├── README.md
+└── requirements.txt
+```
+
+## How to Run Locally
+
+1. **Clone the repository:**
+   ```bash
+   git clone <your-repository-url>
+   cd revoshop-afrian-grouping
+   ```
+
+2. **Create and activate a virtual environment:**
+   * **Windows (PowerShell):**
+     ```powershell
+     python -m venv .venv
+     .\.venv\Scripts\Activate.ps1
+     ```
+   * **macOS / Linux:**
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     ```
+
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Configure environment variables:**
+   Copy `.env.example` to `.env` and fill in your local PostgreSQL credentials and secret key:
+   * **Windows (PowerShell):**
+     ```powershell
+     Copy-Item .env.example .env
+     ```
+   * **macOS / Linux:**
+     ```bash
+     cp .env.example .env
+     ```
+   Example `.env`:
+   ```env
+   DATABASE_URL=postgresql://postgres:YOUR_POSTGRES_PASSWORD@localhost:5432/revoshop_db
+   SECRET_KEY=your_secret_key
+   FLASK_DEBUG=False
+   ```
+
+5. **Apply database migrations:**
+   ```bash
+   flask db upgrade
+   ```
+
+6. **Run the Flask server:**
+   ```bash
+   flask run
+   ```
+   The API will be available at `http://127.0.0.1:5000`.
+
+---
+
+## Checkpoint 3 API Endpoints Documentation
+
+### Auth Module
+
+#### `POST /auth/login` — User Login
+* **Request Body (`application/json`):**
+  ```json
+  {
+    "email": "bintang_e@example.com",
+    "password": "hashed_pw_002"
+  }
+  ```
+* **Success Response (`200 OK`):**
+  ```json
+  {
+    "message": "Login successful",
+    "user": {
+      "id": 2,
+      "username": "bintang_emon",
+      "email": "bintang_e@example.com",
+      "role": "customer",
+      "created_at": "2026-12-08T16:00:07.414699+07:00"
+    }
+  }
+  ```
+* **Error Responses:** `400 Bad Request` (missing/invalid JSON or fields), `401 Unauthorized` (`Invalid email or password`).
+
+---
+
+### Product Module (Completed CRUD)
+*(Builds on `GET /products` and `GET /products/<id>` from Checkpoint 2.)*
+
+* **`POST /products`** — Create a new product (`201 Created`, `400 Bad Request` on missing/invalid fields, `404 Not Found` if `category_id` does not exist).
+  ```json
+  {
+    "product_name": "iPad Pro M6 1TB",
+    "description": "Apple tablet",
+    "category_id": 1,
+    "price": 899.99,
+    "stock_quantity": 10
+  }
+  ```
+* **`PUT /products/<int:product_id>`** — Update product fields (`200 OK`, `400 Bad Request`, `404 Not Found`).
+* **`DELETE /products/<int:product_id>`** — Delete a product (`200 OK`, `404 Not Found`, **`409 Conflict`** if linked to active orders: `Cannot delete product with active orders`).
+
+---
+
+### Category Module
+
+#### 1. `GET /categories` — List All Categories
+* **Success Response (`200 OK`):**
+  ```json
+  [
+    {
+      "id": 1,
+      "category_name": "Electronics",
+      "created_at": "2026-12-08T16:05:00+07:00"
+    }
+  ]
+  ```
+
+#### 2. `GET /categories/<int:category_id>` — Get Category with Its Products
+* **Success Response (`200 OK`):**
+  ```json
+  {
+    "id": 1,
+    "category_name": "Electronics",
+    "created_at": "2026-12-08T16:05:00+07:00",
+    "products": [
+      {
+        "id": 1,
+        "category_id": 1,
+        "product_name": "iPhone 18 Pro Max Burgundy 2TB",
+        "description": "Apple smartphone",
+        "price": 1499.99,
+        "stock_quantity": 20,
+        "created_at": "2026-12-08T16:05:00+07:00"
+      }
+    ]
+  }
+  ```
+* **Error Response:** `404 Not Found` if category does not exist.
+
+#### 3. `POST /categories` — Create a New Category
+* **Request Body (`application/json`):**
+  ```json
+  {
+    "category_name": "Accessories"
+  }
+  ```
+* **Responses:** `201 Created`, `400 Bad Request` (missing/blank/too long), `409 Conflict` (duplicate category name).
+
+#### 4. `PUT /categories/<int:category_id>` — Update a Category
+* **Request Body (`application/json`):**
+  ```json
+  {
+    "category_name": "Consumer Electronics"
+  }
+  ```
+* **Responses:** `200 OK`, `400 Bad Request`, `404 Not Found`, `409 Conflict` (duplicate name).
+
+#### 5. `DELETE /categories/<int:category_id>` — Delete a Category
+* **Responses:** `200 OK` (`{"message": "Category deleted successfully"}`), `404 Not Found`, `409 Conflict` (blocked if products still belong to the category).
+
+---
+
+### Order Module
+
+#### 1. `POST /orders` — Place a New Order
+* **Request Body (`application/json`):**
+  ```json
+  {
+    "user_id": 1,
+    "product_ids": [1, 2],
+    "status": "pending"
+  }
+  ```
+* **Success Response (`201 Created`):** Returns the created order with computed `total_amount` and linked `order_items`.
+* **Error Responses:** `400 Bad Request` (missing/invalid `user_id`, `product_ids`, or `status`), `404 Not Found` (user does not exist).
+
+#### 2. `GET /orders` — List Orders (All or Filtered by User)
+* **Query Parameter (optional):** `?user_id=<int>` to list all orders for a specific user.
+* **Success Response (`200 OK`):** JSON array of orders with their `order_items`.
+* **Error Response:** `400 Bad Request` if `user_id` query parameter is not an integer.
+
+#### 3. `GET /orders/<int:order_id>` — Get Specific Order with Items & Product Details
+* **Success Response (`200 OK`):**
+  ```json
+  {
+    "id": 1,
+    "user_id": 1,
+    "order_date": "2026-12-16T15:00:00+07:00",
+    "status": "pending",
+    "total_amount": 1524.98,
+    "order_items": [
+      {
+        "id": 1,
+        "category_id": 1,
+        "product_name": "iPhone 18 Pro Max Burgundy 2TB",
+        "description": "Apple smartphone",
+        "price": 1499.99,
+        "stock_quantity": 20,
+        "created_at": "2026-12-08T16:05:00+07:00"
+      }
+    ]
+  }
+  ```
+* **Error Response:** `404 Not Found` if order does not exist.
+
+#### 4. `PUT /orders/<int:order_id>` — Update an Order
+* **Request Body (`application/json`):** Update `status` (`pending`, `paid`, `processing`, `shipped`, `delivered`, `cancelled`) and/or `product_ids`:
+  ```json
+  {
+    "status": "paid"
+  }
+  ```
+* **Responses:** `200 OK`, `400 Bad Request`, `404 Not Found`.
+
+#### 5. `DELETE /orders/<int:order_id>` — Delete an Order
+* **Responses:** `200 OK` (`{"message": "Order deleted successfully"}`), `404 Not Found`.
+
+---
+
+## Testing & Quality Assurance
+
+### 1. Automated Unit/Integration Tests (`pytest`)
+Tests in `tests/test_categories.py` cover both happy paths and error cases for all Category CRUD endpoints (`GET` all, `GET` by ID, `POST`, `PUT`, `DELETE`) using an isolated in-memory test database:
+
+```bash
+pytest -v
+```
+*(Or `python -m pytest -v` inside the active virtual environment.)*
+
+### 2. Load Testing (`Locust`)
+`locustfile.py` uses `SequentialTaskSet` to simulate a realistic end-to-end user journey:
+1. `GET /products`
+2. `GET /products/<id>`
+3. `POST /orders`
+4. `GET /orders/<id>`
+
+1. Make sure the Flask server is running locally (`flask run`) and at least one user (`user_id = 1`) and product exist in `revoshop_db`.
+2. Start Locust:
+   ```bash
+   locust -f locustfile.py --host http://127.0.0.1:5000
+   ```
+3. Open `http://localhost:8089`, start with **50 users**, then gradually scale up to **200 users** and monitor response times and `0%` failures.
+
+---
+
+## Checkpoint 3 Verification Screenshots
+
+### 1. Postman End-to-End API Requests (`GET`, `POST`, `PUT`, `DELETE`)
+* **`POST` Request (Create Resource — `201 Created`):**
+
+  ![Postman POST Request](docs/postman-post.png)
+
+* **`GET` Request (Fetch Resources — `200 OK`):**
+
+  ![Postman GET Request](docs/postman-get.png)
+
+* **`PUT` Request (Update Resource — `200 OK`):**
+
+  ![Postman PUT Request](docs/postman-put.png)
+
+* **`DELETE` Request (Delete Resource / Deletion Guard):**
+
+  ![Postman DELETE Request](docs/postman-delete.png)
+
+### 2. pgAdmin Database View (All 5 Tables)
+Shows `users`, `categories`, `products`, `orders`, and `order_items` in `revoshop_db`:
+
+![pgAdmin All 5 Tables](docs/pgadmin-all-tables.png)
+
+### 3. Locust Load Test Dashboard (50 → 200 Users)
+![Locust Dashboard 200 Users](docs/locust-dashboard.png)
+
 
 ## Author
 **Afrian Suprobo**

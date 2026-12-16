@@ -7,6 +7,7 @@ from routes.product_routes import product_bp
 from routes.user_routes import user_bp
 from routes.auth_routes import auth_bp
 from routes.category_routes import category_bp
+from routes.order_routes import order_bp
 
 
 def create_app(config_overrides=None):
@@ -24,6 +25,7 @@ def create_app(config_overrides=None):
     app.register_blueprint(user_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(category_bp)
+    app.register_blueprint(order_bp)
 
     @app.route("/", methods=["GET"])
     def health_check():
