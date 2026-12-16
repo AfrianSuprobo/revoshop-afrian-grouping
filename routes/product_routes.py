@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from extensions import db
+from models import order
 from models.category import Category
 from models.product import Product
 
@@ -12,7 +13,7 @@ def _is_valid_number(value):
 def _is_valid_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
-@product_bp.route(" ", methods=["GET"])
+@product_bp.route("", methods=["GET"])
 def get_products():
     """Return all products ordered by id from PostgreSQL."""
     products = Product.query.order_by(Product.id).all()
@@ -28,7 +29,7 @@ def get_product_by_id(product_id):
 
     return jsonify(product.to_dict()), 200
 
-@product_bp.route(" ", methods=["POST"])
+@product_bp.route("", methods=["POST"])
 def create_product():
     """Validate input and create a new product in PostgreSQL."""
     data = request.get_json(silent=True)
@@ -136,18 +137,21 @@ def update_product(product_id):
 
 @product_bp.route("/<int:product_id>", methods=["DELETE"])
 def delete_product(product_id):
-    """Delete an existing product by its ID."""
+    """Delete an existing product by its ID (blocked if active orders exist)."""
     product = db.session.get(Product, product_id)
     if product is None:
         return jsonify({"error": f"Product with id {product_id} not found"}), 404
 
-    if getattr(product, "orders", None):
+    has_active_orders = any(order.status != "cancelled" for order in product.orders)
+    if has_active_orders:
         return jsonify({"error": "Cannot delete product with active orders"}), 409
-
 
     try:
         db.session.delete(product)
         db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({"error": "Cannot delete product with active orders"}), 409
     except SQLAlchemyError:
         db.session.rollback()
         return jsonify({"error": "Failed to delete product"}), 500

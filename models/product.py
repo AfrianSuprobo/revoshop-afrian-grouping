@@ -20,11 +20,12 @@ class Product(db.Model):
         nullable=False,
     )
 
-    category = db.relationship("Category", backref=db.backref("products", lazy=True))
+    category = db.relationship("Category", back_populates="products")
     orders = db.relationship(
         "Order",
         secondary=order_items,
-        backref=db.backref("products", lazy=True),
+        back_populates="products",
+        lazy=True
     )
 
     def to_dict(self):

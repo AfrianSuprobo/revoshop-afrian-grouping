@@ -16,7 +16,7 @@ class User(db.Model):
     role = db.Column(db.String(20), nullable=False, server_default="customer", default="customer")
     
     # One-to-many: a user can have many orders
-    orders = db.relationship("Order", backref="user", lazy=True)
+    orders = db.relationship("Order", back_populates="user", lazy=True)
 
     def to_dict(self):
         return {
