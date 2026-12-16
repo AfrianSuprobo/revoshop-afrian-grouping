@@ -1,11 +1,12 @@
 from flask import Blueprint, jsonify, request
 from werkzeug.security import generate_password_hash
+from sqlalchemy.exc import SQLAlchemyError
 from extensions import db
 from models.user import User
 
 user_bp = Blueprint("users", __name__, url_prefix="/users")
 
-
+@user_bp.route("", methods=["POST"])
 @user_bp.route("/register", methods=["POST"])
 def register_user():
     """Create a new User in PostgreSQL from JSON input."""
@@ -26,9 +27,12 @@ def register_user():
         email=email,
         password_hash=generate_password_hash(password),
     )
-
-    db.session.add(new_user)
-    db.session.commit()
+    try:
+        db.session.add(new_user)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({"error": "Failed to create user"}), 500
 
     return jsonify(new_user.to_dict()), 201
 

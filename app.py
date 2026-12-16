@@ -5,6 +5,7 @@ from extensions import db, migrate
 import models  # noqa: F401 - ensures Flask-Migrate detects all models
 from routes.product_routes import product_bp
 from routes.user_routes import user_bp
+from routes.auth_routes import auth_bp
 
 
 def create_app():
@@ -18,6 +19,7 @@ def create_app():
     # Register route blueprints
     app.register_blueprint(product_bp)
     app.register_blueprint(user_bp)
+    app.register_blueprint(auth_bp)
 
     @app.route("/", methods=["GET"])
     def health_check():
