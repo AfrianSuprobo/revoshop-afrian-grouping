@@ -341,11 +341,26 @@ JOIN products p ON oi.product_id = p.id;
 
 ![Health Check Response](docs/postman-health-check.png)
 
-### 2. User Registration & Validation (`POST /users/register`)
+### 2. Product Validation (`GET /products` & `GET/products/<id>`)
+
+* **Successful Get All Products (`GET / products → 200 OK`):**
+
+  ![Get All Products Success](docs/postman-products-list.png)
+
+* **Successful Get Products by ID (`GET/products/1 → 200 OK`):**
+
+  ![Get Products ID Success](docs/postman-product-detail-200.png)
+
+### 3. User Registration & Validation (`POST /users/register`)
 
 * **Successful Registration (`201 Created`):**
 
   ![User Register Success](docs/postman-user-register-201.png)
+
+* **Successful Get User by ID (`GET/users/1 → 200 OK`):**
+
+  ![Get User ID Success](docs/postman-user-get-200.png)
+
 
 * **Duplicate Email Validation (`409 Conflict`):**
 
@@ -355,13 +370,14 @@ JOIN products p ON oi.product_id = p.id;
 
   ![User Not Found 404](docs/postman-user-404.png)
 
-### 3. Database Migration Verification (`users` with `role` Column)
+### 4. Database Migration Verification (`users` with `role` Column)
 
 ![pgAdmin Users Role Migration](docs/pgadmin-users-role.png)
 
-### 4. Many-to-Many Relationship Verification (`order_items`)
+### 5. Many-to-Many Relationship Verification (`order_items`)
 
 ![pgAdmin Many-to-Many Query](docs/pgadmin-m2m-order-items.png)
+
+
 ## Author
 **Afrian Suprobo**
-#
