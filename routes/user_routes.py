@@ -10,7 +10,9 @@ user_bp = Blueprint("users", __name__, url_prefix="/users")
 @user_bp.route("/register", methods=["POST"])
 def register_user():
     """Create a new User in PostgreSQL from JSON input."""
-    data = request.get_json() or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not data:
+        return jsonify({"error": "JSON request body is required"}), 400
 
     username = data.get("username")
     email = data.get("email")

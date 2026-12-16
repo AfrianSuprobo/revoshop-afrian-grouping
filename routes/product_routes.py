@@ -36,7 +36,7 @@ def create_product():
     if not isinstance(data, dict) or not data:
         return jsonify({"error": "JSON request body is required"}), 400
 
-    required_fields = ["product_name", "category_id", "price", "stock_quantity"]
+    required_fields = ["product_name", "category_id", "price", "stock_quantity", "description"]
     missing = [field for field in required_fields if field not in data or data[field] is None]
     if missing:
         return jsonify({"error": f"Missing required fields: {', '.join(missing)}"}), 400

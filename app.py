@@ -6,11 +6,14 @@ import models  # noqa: F401 - ensures Flask-Migrate detects all models
 from routes.product_routes import product_bp
 from routes.user_routes import user_bp
 from routes.auth_routes import auth_bp
+from routes.category_routes import category_bp
 
 
-def create_app():
+def create_app(config_overrides=None):
     app = Flask(__name__)
     app.config.from_object(Config)
+    if config_overrides:
+        app.config.update(config_overrides)
 
     # Initialize SQLAlchemy and Flask-Migrate
     db.init_app(app)
@@ -20,6 +23,7 @@ def create_app():
     app.register_blueprint(product_bp)
     app.register_blueprint(user_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(category_bp)
 
     @app.route("/", methods=["GET"])
     def health_check():
