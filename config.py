@@ -1,10 +1,10 @@
-import os
-from dotenv import load_dotenv
+import os                                                                       # Import the os module for accessing environment variables
+from dotenv import load_dotenv                                                  # Import for loading environment variables from a .env file
 
-load_dotenv()
+load_dotenv()                                                                   # Load environment variables from a .env file into the environment
 
-class Config:
-    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
-    SECRET_KEY = os.getenv("SECRET_KEY", "dev-fallback-key")
-    DEBUG = os.getenv("FLASK_DEBUG", "False").lower() in ("true", "1", "yes")
-    SQLALCHEMY_TRACK_MODIFICATIONS = False
+class Config:                                                                   # Configuration class for Flask application
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")                         # Database connection URI
+    SECRET_KEY = os.getenv("SECRET_KEY", "dev-fallback-key")                    # Secret key for session management and security
+    DEBUG = os.getenv("FLASK_DEBUG", "False").lower() in ("true", "1", "yes")   # Enable or disable debug mode based on environment variable
+    SQLALCHEMY_TRACK_MODIFICATIONS = False                                      # Disable SQLAlchemy event system to save resources
