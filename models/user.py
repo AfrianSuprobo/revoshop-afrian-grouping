@@ -24,5 +24,4 @@ class User(db.Model):                                                           
             "email": self.email,                                                                    # Email of the user
             "role": self.role,                                                                      # Role of the user
             "created_at": self.created_at.isoformat() if self.created_at else None,                 # Date and time when the user was created
-            "orders": [order.to_dict() for order in self.orders] if self.orders else [],            # List of orders associated with the user
         }

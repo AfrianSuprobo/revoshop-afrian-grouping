@@ -1,4 +1,3 @@
-from itertools import product                                                       # Import product for iterating over products in the category
 from extensions import db                                                           # Import the SQLAlchemy instance from extensions.py
 
 class Category(db.Model):                                                           # Category model representing product categories in the database
