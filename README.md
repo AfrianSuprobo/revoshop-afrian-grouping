@@ -424,6 +424,9 @@ revoshop-afrian-grouping/
 ├── tests/
 │   ├── conftest.py              # pytest app, client, and database fixtures
 │   └── test_categories.py       # Happy path & error tests for Category CRUD
+│   └── test_orders.py           # Happy path & error tests for Orders CRUD
+│   └── test_products.py         # Happy path & error tests for Products CRUD
+│   └── test_users.py            # Happy path & error tests for Users CRUD  
 ├── .env                         # Local secrets & DB URL (ignored by Git)
 ├── .env.example                 # Safe placeholder template for environment variables
 ├── .gitignore
@@ -681,29 +684,82 @@ pytest -v
 
 ## Checkpoint 3 Verification Screenshots
 
-### 1. Postman End-to-End API Requests (`GET`, `POST`, `PUT`, `DELETE`)
-* **`POST` Request (Create Resource — `201 Created`):**
+### Postman End-to-End API Requests (`GET`, `POST`, `PUT`, `DELETE`)
+### 1. 🧑 User Module
+* **`POST /users` - Register a new user (Create New User — `201 Created`):**
 
-  ![Postman POST Request](docs/postman-post.png)
+  ![Postman POST Request](docs/postman-post-register-new-user-201-ok.png)
 
-* **`GET` Request (Fetch Resources — `200 OK`):**
+* **`POST /auth/login` - User Login (Auth User Login — `200 OK`):**
 
-  ![Postman GET Request](docs/postman-get.png)
+  ![Postman POST Request](docs/postman-post-user-login-200-ok.png)
 
-* **`PUT` Request (Update Resource — `200 OK`):**
+### 2. 📦 Product Module
+* **`POST /products` - Create a new product (Create New Products — `201 Created`):**
 
-  ![Postman PUT Request](docs/postman-put.png)
+  ![Postman POST Request](docs/postman-post-create-new-products-201-created.png)
 
-* **`DELETE` Request (Delete Resource / Deletion Guard):**
+* **`GET /products` - List all products (List of Products — `200 OK`):**
 
-  ![Postman DELETE Request](docs/postman-delete.png)
+  ![Postman POST Request](docs/postman-get-list-all-products-200-ok.png)
 
-### 2. pgAdmin Database View (All 5 Tables)
+* **`GET /products/<id>` - Get a specific products (Products id 6 — `200 OK`):**
+
+  ![Postman POST Request](docs/postman-get-product-id-6-200-ok.png)
+
+* **`PUT /products/<id>` - Update a specific products (Products id 6 — `200 OK`):**
+
+  ![Postman POST Request](docs/postman-put-update-products-6-200-ok.png)
+
+* **`DELETE /products/<id>` - Delete a specific products (Products id 6 — `200 OK`):**
+
+  ![Postman POST Request](docs/postman-delete-product-6-200-ok.png)
+
+### 3. 🗂️ Category Module
+* **`POST /categories` - Create a new categories (Create New Category — `201 Created`):**
+
+  ![Postman POST Request](docs/postman-post-create-new-category-201-created.png)
+
+* **`GET /categories` - List all categories (List of Category — `200 OK`):**
+
+  ![Postman POST Request](docs/postman-get-list-all-categories-200-ok.png)
+
+* **`GET /categories/<id>` - Get a specific categories along with its products (categories id 2 — `200 OK`):**
+
+  ![Postman POST Request](docs/postman-get-list-categories-by-id-2-200-ok.png)
+
+* **`PUT /categories/<id>` - Update a specific categories (Categories id 4 — `200 OK`):**
+
+  ![Postman POST Request](docs/postman-put-change-categories-name-id-4-200-ok.png)
+
+* **`DELETE /categories/<id>` - Delete a specific categories (Categories ID 6 — `200 OK`):**
+
+  ![Postman POST Request](docs/postman-delete-categories-by-id-4-200-ok.png)
+
+### 4. 🛒 Order Module
+* **`POST /orders` - Place a new order linked to logged-in user (Create New Orders — `201 Created`):**
+
+  ![Postman POST Request](docs/postman-post-new-order-id-1-201-created.png)
+
+* **`GET /orders` - List all orders for current user (List of Orders User ID 1 — `200 OK`):**
+
+  ![Postman POST Request](docs/postman-get-list-orders-user-id-1-200-ok.png)
+
+* **`GET /orders/<id>` - View a specific orders with its order items and product details (Orders ID 6961 — `200 OK`):**
+
+  ![Postman POST Request](docs/postman-get-orders-id-6961-200-ok.png)
+
+* **`DELETE /orders/<id>` - Delete a specific order by id (Order ID 6961 — `200 OK`):**
+
+  ![Postman POST Request](docs/postman-delete-orders-id-6961-200-ok.png)
+
+
+### 5. pgAdmin Database View (All 5 Tables)
 Shows `users`, `categories`, `products`, `orders`, and `order_items` in `revoshop_db`:
 
 ![pgAdmin All 5 Tables](docs/pgadmin-all-tables.png)
 
-### 3. Locust Load Test Dashboard (50 → 200 Users)
+### 6. Locust Load Test Dashboard (50 → 200 Users)
 ![Locust Dashboard 200 Users](docs/locust-dashboard.png)
 
 

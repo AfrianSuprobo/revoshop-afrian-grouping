@@ -69,7 +69,7 @@ def get_order(order_id):                                                        
 @order_bp.route("", methods=["POST"])                                                                       # Route to create a new order
 def create_order():                                                                                         # Create a new order for a user with specified products
     """Place a new order linked to a user and one or more products."""
-    data = request.get_json()                                                                               # Parse the JSON request body
+    data = request.get_json(silent=True)                                                                    # Parse the JSON request body silently, returning None if parsing fails
     if not isinstance(data, dict) or not data:                                                              # Validate that the request body is a non-empty JSON object
         return jsonify({"error": "JSON request body is required"}), 400
 
