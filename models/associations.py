@@ -1,17 +1,32 @@
 from extensions import db                                                       # Import the SQLAlchemy instance from extensions.py  
 
-order_items = db.Table(                                                         # Association table for orders and products
-    "order_items", 
-    db.Column(                                                                  # Column for the order ID
-        "order_id",                                                             # Name of the column in the association table
-        db.Integer,                                                             # Data type of the column
-        db.ForeignKey("orders.id", onupdate="CASCADE", ondelete="CASCADE"),     # Foreign key constraint referencing the orders table
-        primary_key=True,                                                       # Set as primary key for the association table
-    ),
-    db.Column(                                                                  # Column for the product ID
-        "product_id",                                                           # Name of the column in the association table
-        db.Integer,                                                             # Data type of the column
-        db.ForeignKey("products.id", onupdate="CASCADE", ondelete="RESTRICT"),  # Foreign key constraint referencing the products table
-        primary_key=True,                                                       # Set as primary key for the association table
-    ),
-)
+class OrderItem(db.Model):
+    __tablename__ = "order_items"
+
+    order_id = db.Column(
+        db.Integer,
+        db.ForeignKey("orders.id", onupdate="CASCADE", ondelete="CASCADE"),
+        primary_key=True
+    )
+    product_id = db.Column(
+        db.Integer,
+        db.ForeignKey("products.id", onupdate="CASCADE", ondelete="RESTRICT"),
+        primary_key=True
+    )
+    quantity = db.Column(db.Integer, nullable=False, server_default="1", default=1)
+    unit_price = db.Column(
+        db.Numeric(10, 2), nullable=False, server_default="0.00", default=0.00
+    )
+
+    order = db.relationship("Order", back_populates="items")
+    product = db.relationship("Product", back_populates="order_items_assoc")
+
+    def to_dict(self):
+        unit_price = float(self.unit_price) if self.unit_price is not None else 0.0
+        return {
+            "product_id": self.product_id,
+            "product_name": self.product.product_name if self.product else None,
+            "quantity": self.quantity,
+            "unit_price": unit_price,
+            "subtotal": round(unit_price * self.quantity, 2),
+        }

@@ -2,7 +2,7 @@ import pytest                                                   # Import the pyt
 from werkzeug.security import generate_password_hash            # Import the generate_password_hash function from werkzeug.security for password hashing
 from app import create_app                                      # Import the create_app function from the app module
 from extensions import db                                       # Import the database instance from the extensions module
-from models import Category, Order, Product, User               # Import the Category, Order, Product, and User models from the models module
+from models import Category, Order, OrderItem, Product, User               # Import the Category, Order, Product, and User models from the models module
 
 
 @pytest.fixture                                                 # Fixture for creating the Flask application instance for testing
@@ -80,7 +80,14 @@ def sample_order(app, sample_user, sample_product):
         status="pending",                                       # Set the order status to "pending"
         total_amount=sample_product.price,                      # Set the order total amount
     )
-    order.products.append(sample_product)                       # Associate the sample product with the order  
+    sample_product.stock_quantity -= 1
+    order.items.append(
+        OrderItem(
+            product=sample_product,
+            quantity=1,
+            unit_price=sample_product.price
+        )
+    )
     db.session.add(order)                                       # Add the order to the current database session
     db.session.commit()                                         # Commit the current database session to save the order
     return order                                                # Return the sample order

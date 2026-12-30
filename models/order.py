@@ -1,5 +1,4 @@
 from extensions import db                                                                           # Import the SQLAlchemy instance from extensions.py
-from models.associations import order_items                                                         # Import the association table for orders and products
 
 class Order(db.Model):                                                                              # Order model representing customer orders in the database
     __tablename__ = "orders"                                                                        # Name of the table in the database for the Order model
@@ -19,11 +18,18 @@ class Order(db.Model):                                                          
     total_amount = db.Column(db.Numeric(10, 2), nullable=False)                                     # Total amount for the order
 
     user = db.relationship("User", back_populates="orders")                                         # Relationship to the User model, back_populates ensures bidirectional relationship
+    items = db.relationship(
+        "OrderItem",
+        back_populates="order",
+        cascade="all, delete-orphan",
+        lazy=True,
+    )
     products = db.relationship(                                                                     # Relationship to the Product model through the order_items association table
         "Product",                                                                                  # Target model for the relationship
-        secondary=order_items,                                                                      # Association table for the many-to-many relationship between orders and products
+        secondary="order_items",                                                                      # Association table for the many-to-many relationship between orders and products
         back_populates="orders",                                                                    # Back-populates the orders attribute on the Product model to maintain bidirectional relationship
-        lazy=True                                                                                   # Load related products lazily
+        viewonly=True,
+        lazy=True,                                                                                   # Load related products lazily
     ) 
 
     def to_dict(self, include_items=False):                                                         # Convert the order instance to a dictionary, optionally including related order items
@@ -35,5 +41,5 @@ class Order(db.Model):                                                          
             "total_amount": float(self.total_amount) if self.total_amount is not None else None,    # Total amount for the order
         }
         if include_items:                                                                           # Include related order items if requested
-            data["order_items"] = [product.to_dict() for product in self.products]                  # List of related order items, converted to dictionaries
+            data["order_items"] = [item.to_dict() for item in self.items]                  # List of related order items, converted to dictionaries
         return data                                                                                 # Return the dictionary representation of the order

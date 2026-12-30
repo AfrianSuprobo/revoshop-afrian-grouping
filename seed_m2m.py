@@ -1,6 +1,6 @@
 from app import app                                                                             # Import the Flask app instance
 from extensions import db                                                                       # Import the database instance
-from models import User, Category, Product, Order                                               # Import the database models
+from models import User, Category, Product, Order, OrderItem                                               # Import the database models
 
 # This script seeds the database with initial data for categories, products, and a demo order with many-to-many product associations
 with app.app_context():                                                                         # Activate the Flask application context for database operations
@@ -62,10 +62,10 @@ with app.app_context():                                                         
             status="pending",                                                                   # Set the order status to pending
             total_amount=1524.98,                                                               # Set the total amount for the order
         )
-        order.products.append(iphone)                                                           # Link the iPhone product to the order
-        order.products.append(comedy_book)                                                      # Link the comedy book product to the order
-
-        db.session.add(order)                                                                   # Add the order to the session
-        db.session.commit()                                                                     # Commit the session to save the order and its product associations
-
+        db.session.add(order)
+        db.session.flush()
+        db.session.add(OrderItem(order_id=order.id, product_id=iphone.id, quantity=1, unit_price=iphone.price))
+        db.session.add(OrderItem(order_id=order.id, product_id=comedy_book.id, quantity=1, unit_price=comedy_book.price))
+        db.session.commit()
+        
         print(f"Created Order #{order.id} with products: {[p.product_name for p in order.products]}") # Print a message indicating the created order and its products

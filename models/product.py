@@ -1,5 +1,4 @@
 from extensions import db                                                           # Import the SQLAlchemy instance from extensions.py
-from models.associations import order_items                                         # Import the association table for orders and products
 
 class Product(db.Model):                                                            # Product model representing products in the database
     __tablename__ = "products"                                                      # Name of the table in the database for the Product model
@@ -21,11 +20,17 @@ class Product(db.Model):                                                        
     ) 
 
     category = db.relationship("Category", back_populates="products")               # Relationship to the Category model, back_populates ensures bidirectional relationship
+    order_items_assoc = db.relationship(
+        "OrderItem",
+        back_populates="product",
+        lazy=True,
+    )
     orders = db.relationship(                                                       # Relationship to the Order model through the order_items association table
         "Order",                                                                    # Target model for the relationship
-        secondary=order_items,                                                      # Association table for the many-to-many relationship between orders and products
+        secondary="order_items",                                                      # Association table for the many-to-many relationship between orders and products
         back_populates="products",                                                  # Back-populates the products attribute on the Order model to maintain bidirectional relationship
-        lazy=True                                                                   # Load related orders lazily
+        viewonly=True,
+        lazy=True,                                                                   # Load related orders lazily
     ) 
 
     def to_dict(self):                                                              # Convert the product instance to a dictionary
